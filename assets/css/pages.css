@@ -1,0 +1,103 @@
+/* Generated pages: starters, harmonies and the guide */
+.hero {
+  background: var(--stage);
+  padding: 20px clamp(16px, 2.5vw, 32px) 36px;
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+.hero > p {
+  font-size: 19px;
+  max-width: 62ch;
+}
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+}
+.crumbs li + li::before {
+  content: '/';
+  margin-inline: 8px;
+}
+.crumbs a {
+  display: inline-block;
+  padding-block: 10px;
+}
+.crumbs li {
+  padding-block: 10px;
+}
+.crumbs li:has(a) {
+  padding-block: 0;
+}
+.cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 10px 20px;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 650;
+  text-decoration: none;
+}
+.cta:hover {
+  text-decoration: underline;
+}
+.doc {
+  padding: 36px clamp(16px, 2.5vw, 32px) 56px;
+  max-width: 1120px;
+  display: grid;
+  gap: 16px;
+}
+.doc h2 {
+  margin-top: 20px;
+}
+.doc h2:first-child {
+  margin-top: 0;
+}
+.doc > p,
+.doc > ul:not([class]) li {
+  max-width: 70ch;
+}
+.doc > ul:not([class]) {
+  list-style: square;
+  padding-inline-start: 20px;
+  display: grid;
+  gap: 6px;
+}
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 36px 24px;
+}
+.gallery li {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.gallery h2 {
+  margin: 6px 0 0;
+  font-size: 20px;
+}
+.gallery .strip {
+  min-height: 130px;
+}
+.gallery .strip span:first-child {
+  flex: 2;
+}
+.doc .colors {
+  max-width: 720px;
+}
+.colors code {
+  padding-inline: 12px;
+}
+pre {
+  margin: 0;
+  padding: 18px;
+  overflow: auto;
+  max-height: 420px;
+  background: var(--soft);
+  font:
+    14px/1.5 ui-monospace,
+    Consolas,
+    monospace;
+}

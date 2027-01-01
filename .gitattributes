@@ -1,0 +1,5 @@
+* text=auto eol=lf
+starters/*.html linguist-generated
+harmonies/*.html linguist-generated
+guide.html linguist-generated
+sitemap.xml linguist-generated

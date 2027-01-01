@@ -1,0 +1,27 @@
+name: Report a problem
+description: Something is broken, wrong or hard to use
+labels: [bug]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Use Copy link in the lab and paste the address here, then say what you expected instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of problem is it?
+      options:
+        - Accessibility barrier
+        - Wrong color or contrast result
+        - Export does not work
+        - Something else does not work
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Browser, device and any assistive technology
+      placeholder: Edge on Windows with NVDA

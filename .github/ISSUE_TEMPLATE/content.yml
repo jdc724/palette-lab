@@ -1,0 +1,15 @@
+name: Suggest a starter palette or idea
+description: Share a palette that works well, or something the lab should do
+labels: [content]
+body:
+  - type: input
+    id: link
+    attributes:
+      label: Link to the palette
+      description: Use Copy link in the lab.
+  - type: textarea
+    id: idea
+    attributes:
+      label: What is it for, and why does it work?
+    validations:
+      required: true
