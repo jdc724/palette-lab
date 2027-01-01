@@ -255,6 +255,7 @@ legend {
   left: 8px;
 }
 header {
+  margin-bottom: -1px; /* no hairline between header and stage at fractional zoom */
   display: flex;
   flex-wrap: wrap;
   gap: 0 24px;
@@ -347,6 +348,7 @@ footer nav a {
   font-size: clamp(36px, 4.7vw, 82px);
 }
 #controls {
+  container-type: inline-size;
   display: grid;
   gap: 14px;
   max-width: 620px;
@@ -496,6 +498,13 @@ input[type='checkbox'] {
   cursor: crosshair;
   touch-action: pan-y;
   user-select: none;
+}
+
+@container (max-width: 600px) {
+  .chips > div {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
 /* ---------- color bands ---------- */
@@ -841,10 +850,6 @@ textarea {
   }
   header nav ul {
     margin-inline: -12px;
-  }
-  .chips > div {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
   }
   .base {
     grid-template-columns: 58px 1fr;

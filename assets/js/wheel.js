@@ -147,11 +147,13 @@ export function createWheel(canvas, { aim, done }) {
   let ripple = 1;
   let frame = 0;
   let before = 0;
+  let late = 0;
 
   const draw = () => paint(canvas, { ...now, bloom, ripple, pointer });
   function step(time) {
     frame = 0;
-    const dt = limit((time - before) / 1000, 0, 0.05);
+    // Follow the clock, so a slow or background page catches up instead of stalling half open.
+    const dt = limit((time - before) / 1000, 0, 1.2);
     before = time;
     const t = 1 - Math.exp(-dt * (dragging ? 30 : 7));
     let moving = false;
@@ -172,6 +174,8 @@ export function createWheel(canvas, { aim, done }) {
     if (moving || bloom < 1 || ripple < 1) frame = requestAnimationFrame(step);
   }
   function settle() {
+    cancelAnimationFrame(frame);
+    frame = 0;
     now = { ...goal, marks: goal.marks.map((m) => ({ ...m })) };
     bloom = ripple = 1;
     draw();
@@ -183,6 +187,9 @@ export function createWheel(canvas, { aim, done }) {
       before = performance.now();
       frame = requestAnimationFrame(step);
     }
+    // Background pages may get no frames at all. Show the finished wheel there.
+    clearTimeout(late);
+    late = setTimeout(() => performance.now() - before > 400 && settle(), 1500);
   };
   const where = (e) => {
     const box = canvas.getBoundingClientRect();

@@ -31,6 +31,15 @@ async function audit(page, label) {
   if (await page.evaluate('document.documentElement.scrollWidth > innerWidth'))
     problems.push(`${label}: scrolls sideways`);
 }
+// Labels that spill out of their own box overlap their neighbors. Axe doesn't check for this.
+async function checkLabels(page, label) {
+  const spilled = await page.evaluate(() =>
+    [...document.querySelectorAll('.chips span, .bands .name, .bands button, header nav a')]
+      .filter((e) => e.scrollWidth > e.clientWidth + 1)
+      .map((e) => e.textContent.trim()),
+  );
+  problems.push(...spilled.map((t) => `${label}: "${t}" doesn't fit`));
+}
 const go = async (page, view) => {
   await page.click(`header a[href="#${view}"]`);
   await page.waitForFunction((v) => document.activeElement.id === `h-${v}`, view);
@@ -153,6 +162,14 @@ try {
         await view.press('#base', 'Tab');
         await audit(view, `home with an error at ${width}px`);
       }
+    }
+  }
+  const sizes = await open({});
+  for (const width of [320, 375, 480, 640, 768, 1000, 1024, 1201, 1300, 1440, 1920]) {
+    await sizes.setViewportSize({ width, height: 900 });
+    for (const q of ['', '?base=5a2d52&harmony=square&mood=softer']) {
+      await sizes.goto(url + q);
+      await checkLabels(sizes, `home at ${width}px`);
     }
   }
   assert.deepEqual(problems, []);
