@@ -33,7 +33,7 @@ You need [Node.js](https://nodejs.org/) 20 or later.
 ```sh
 npm install
 npx playwright install chromium   # once, for the browser tests
-npm run build                     # refresh generated pages
+npm run build                     # refresh generated pages, after any change in assets/
 npm run validate                  # content and internal links
 npm test                          # color engine, features and accessibility
 npm start                         # http://127.0.0.1:8080/

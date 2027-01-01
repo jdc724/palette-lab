@@ -1,6 +1,7 @@
 // Writes every generated file from assets/js/data.js and the color engine:
 //   starters/*.html, harmonies/*.html, guide.html, sitemap.xml, 404.html, and the marked blocks in index.html.
 // Run "npm run build" after editing. "npm run build -- --check" fails if output is out of date.
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -29,6 +30,24 @@ const nameOf = (items, id) => items.find((i) => i.id === id).name;
 const labLink = (s) => esc(`../?${new URLSearchParams({ ...s, base: s.base.slice(1) })}#palette`);
 const jsonLd = (data) =>
   `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...data }).replace(/</g, '\\u003c')}</script>`;
+
+// Browsers keep files for a while. A version in the address makes each update arrive all at once.
+const versioned = (path) =>
+  `${path}?v=${createHash('sha256')
+    .update(readFileSync(join(ROOT, path), 'utf8').replace(/\r\n/g, '\n'))
+    .digest('hex')
+    .slice(0, 8)}`;
+const appScripts = () => {
+  const imports = Object.fromEntries(
+    ['art', 'color', 'data', 'export', 'theme', 'wheel'].map((name) => [
+      `./assets/js/${name}.js`,
+      `./${versioned(`assets/js/${name}.js`)}`,
+    ]),
+  );
+  return `<link rel="stylesheet" href="${versioned('assets/css/app.css')}">
+<script type="importmap">${JSON.stringify({ imports })}</script>
+<script type="module" src="${versioned('assets/js/app.js')}"></script>`;
+};
 
 // Each page wears a palette: its own if it has one, otherwise the default.
 const wear = (p) =>
@@ -79,7 +98,7 @@ const connect = (base) =>
 <a href="${esc(CONNECT.url)}" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M19 8v6M16 11h6"/></svg>${esc(CONNECT.button)}<span class="vh"> with ${esc(CONNECT.name)} on LinkedIn (opens in a new tab)</span></a></div>
 <button type="button" id="connect-close"><span class="vh">Close this message</span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 3 10 10M13 3 3 13"/></svg></button>
 </aside>
-<script src="${base}assets/js/connect.js" defer></script>`
+<script src="${base}${versioned('assets/js/connect.js')}" defer></script>`
     : '';
 
 const footer = (base) => `<footer class="deep">
@@ -135,8 +154,8 @@ function page({
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 ${seo({ title, description, path, base, data, palette })}
-<link rel="stylesheet" href="${base}assets/css/app.css">
-<link rel="stylesheet" href="${base}assets/css/pages.css">
+<link rel="stylesheet" href="${base}${versioned('assets/css/app.css')}">
+<link rel="stylesheet" href="${base}${versioned('assets/css/pages.css')}">
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -345,7 +364,9 @@ home = fill(
         },
       ],
     },
-  }) + (GOOGLE ? `\n<meta name="google-site-verification" content="${esc(GOOGLE)}">` : ''),
+  }) +
+    (GOOGLE ? `\n<meta name="google-site-verification" content="${esc(GOOGLE)}">` : '') +
+    `\n${appScripts()}`,
 );
 home = fill(home, 'browse', browse(''));
 home = fill(home, 'footer', footer(''));
@@ -363,8 +384,8 @@ out.set(
 ${wear(DEFAULT)}
 <meta name="robots" content="noindex">
 <link rel="icon" href="${SITE}assets/img/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="${SITE}assets/css/app.css">
-<link rel="stylesheet" href="${SITE}assets/css/pages.css">
+<link rel="stylesheet" href="${SITE}${versioned('assets/css/app.css')}">
+<link rel="stylesheet" href="${SITE}${versioned('assets/css/pages.css')}">
 </head>
 <body>
 <main>
