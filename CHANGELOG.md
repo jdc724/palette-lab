@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0 (2027-01-01)
+
+A new look.
+
+- The whole site wears the current palette, and starter pages wear their own
+- The wheel is now a halftone disc that swells around your colors and follows the pointer
+- Palette colors, sample pages, a generated poster and every tint fill the width of the page
+- Harmonies are chosen from pictures instead of a menu
+- The color vision page shows the whole wheel in each type of vision
+
 ## 1.0.0 (2027-01-01)
 
 First public release.

@@ -6,8 +6,7 @@
 <title>How Palette Lab Makes Accessible Color Palettes</title>
 <meta name="description" content="How Palette Lab chooses colors, which WCAG 2.1 contrast ratios it meets, how it handles color vision differences, and what you still need to check.">
 <link rel="canonical" href="https://jdc724.github.io/palette-lab/guide.html">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1c1c1c" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#002028">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Palette Lab">
 <meta property="og:title" content="How Palette Lab Makes Accessible Color Palettes">
@@ -20,22 +19,24 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<style>:root{--bg:light-dark(#f9fdfe, #0f181a);--ink:light-dark(#0e1d21, #e2f6fb);--mut:light-dark(#53676d, #93a9af);--line:light-dark(#cbdbdf, #364246);--edge:light-dark(#6f858a, #6f858a);--soft:light-dark(#e9f4f7, #1a2528);--fill:light-dark(#0b7285, #15778a);--on-fill:light-dark(#ffffff, #ffffff);--deep:#002028;--deep-ink:#e9faff;--deep-mut:#9ac7d2;--deep-line:#004552;--deep-edge:#5191a1;--deep-soft:#002f38;--deep-fill:#368fa2}</style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"How Palette Lab works","description":"How Palette Lab chooses colors, which WCAG 2.1 contrast ratios it meets, how it handles color vision differences, and what you still need to check.","url":"https://jdc724.github.io/palette-lab/guide.html","inLanguage":"en","dateModified":"2027-01-01","isPartOf":{"@type":"WebSite","name":"Palette Lab","url":"https://jdc724.github.io/palette-lab/"},"license":"https://creativecommons.org/licenses/by/4.0/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://jdc724.github.io/palette-lab/"},{"@type":"ListItem","position":2,"name":"Guide","item":"https://jdc724.github.io/palette-lab/guide.html"}]}]}</script>
 <link rel="stylesheet" href="assets/css/app.css">
 <link rel="stylesheet" href="assets/css/pages.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
-<header>
+<header class="deep">
 <a class="brand" href="./">Palette Lab</a>
 <nav aria-label="Main"><ul><li><a href="./">Lab</a></li><li><a href="starters/">Starters</a></li><li><a href="harmonies/">Harmonies</a></li><li><a href="guide.html" aria-current="page">Guide</a></li></ul></nav>
 </header>
 <main id="main" tabindex="-1">
-<div class="hero">
-<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="./">Home</a></li><li aria-current="page">Guide</li></ol></nav>
+<div class="hero deep split">
+<div><nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="./">Home</a></li><li aria-current="page">Guide</li></ol></nav>
 <h1>How Palette Lab works</h1>
 <p>You choose one color. The lab finds companions, then adjusts shades until every listed pair is readable.</p>
-<a class="cta" href="./">Open the lab</a>
+<a class="cta" href="./">Open the lab</a></div>
+<svg class="art" viewBox="0 0 500 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><g transform="translate(0 0)"><path d="M0 0h100.5v100.5H0z" fill="#ffe4cc"/><g transform="rotate(180 50 50)"><path d="M0 0A100 100 0 0 1 100 100A100 100 0 0 1 0 0Z" fill="#b87936"/></g></g><g transform="translate(100 0)"><path d="M0 0h100.5v100.5H0z" fill="#7d2d45"/><g transform="rotate(270 50 50)"><path d="M0 0H100L0 100Z" fill="#f9fdfe"/></g></g><g transform="translate(200 0)"><path d="M0 0h100.5v100.5H0z" fill="#f9fdfe"/><g transform="rotate(270 50 50)"><path d="M0 0A100 100 0 0 1 100 100A100 100 0 0 1 0 0Z" fill="#0b7285"/></g></g><g transform="translate(300 0)"><path d="M0 0h100.5v100.5H0z" fill="#7d2d45"/><g transform="rotate(0 50 50)"><circle cx="50" cy="50" r="50" fill="#0b7285"/><circle cx="50" cy="50" r="20" fill="#b87936"/></g></g><g transform="translate(400 0)"><path d="M0 0h100.5v100.5H0z" fill="#0b7285"/><g transform="rotate(90 50 50)"><path d="M0 50A50 50 0 0 1 100 50Z" fill="#7d2d45"/><path d="M0 100A50 50 0 0 1 100 100Z" fill="#7d2d45"/></g></g><g transform="translate(0 100)"><path d="M0 0h100.5v100.5H0z" fill="#0e1d21"/><g transform="rotate(270 50 50)"><circle cx="12.5" cy="12.5" r="4" fill="#f9fdfe"/><circle cx="12.5" cy="37.5" r="6.4" fill="#f9fdfe"/><circle cx="12.5" cy="62.5" r="8.8" fill="#f9fdfe"/><circle cx="12.5" cy="87.5" r="11.2" fill="#f9fdfe"/><circle cx="37.5" cy="12.5" r="4" fill="#f9fdfe"/><circle cx="37.5" cy="37.5" r="6.4" fill="#f9fdfe"/><circle cx="37.5" cy="62.5" r="8.8" fill="#f9fdfe"/><circle cx="37.5" cy="87.5" r="11.2" fill="#f9fdfe"/><circle cx="62.5" cy="12.5" r="4" fill="#f9fdfe"/><circle cx="62.5" cy="37.5" r="6.4" fill="#f9fdfe"/><circle cx="62.5" cy="62.5" r="8.8" fill="#f9fdfe"/><circle cx="62.5" cy="87.5" r="11.2" fill="#f9fdfe"/><circle cx="87.5" cy="12.5" r="4" fill="#f9fdfe"/><circle cx="87.5" cy="37.5" r="6.4" fill="#f9fdfe"/><circle cx="87.5" cy="62.5" r="8.8" fill="#f9fdfe"/><circle cx="87.5" cy="87.5" r="11.2" fill="#f9fdfe"/></g></g><g transform="translate(100 100)"><path d="M0 0h100.5v100.5H0z" fill="#b87936"/><g transform="rotate(0 50 50)"><path d="M0 0A100 100 0 0 1 100 100A100 100 0 0 1 0 0Z" fill="#ffe4cc"/></g></g><g transform="translate(200 100)"><path d="M0 0h100.5v100.5H0z" fill="#7d2d45"/><g transform="rotate(180 50 50)"><circle cx="50" cy="50" r="50" fill="#f9fdfe"/><circle cx="50" cy="50" r="20" fill="#b87936"/></g></g><g transform="translate(300 100)"><path d="M0 0h100.5v100.5H0z" fill="#ffe4cc"/><g transform="rotate(270 50 50)"><circle cx="12.5" cy="12.5" r="4" fill="#f9fdfe"/><circle cx="12.5" cy="37.5" r="6.4" fill="#f9fdfe"/><circle cx="12.5" cy="62.5" r="8.8" fill="#f9fdfe"/><circle cx="12.5" cy="87.5" r="11.2" fill="#f9fdfe"/><circle cx="37.5" cy="12.5" r="4" fill="#f9fdfe"/><circle cx="37.5" cy="37.5" r="6.4" fill="#f9fdfe"/><circle cx="37.5" cy="62.5" r="8.8" fill="#f9fdfe"/><circle cx="37.5" cy="87.5" r="11.2" fill="#f9fdfe"/><circle cx="62.5" cy="12.5" r="4" fill="#f9fdfe"/><circle cx="62.5" cy="37.5" r="6.4" fill="#f9fdfe"/><circle cx="62.5" cy="62.5" r="8.8" fill="#f9fdfe"/><circle cx="62.5" cy="87.5" r="11.2" fill="#f9fdfe"/><circle cx="87.5" cy="12.5" r="4" fill="#f9fdfe"/><circle cx="87.5" cy="37.5" r="6.4" fill="#f9fdfe"/><circle cx="87.5" cy="62.5" r="8.8" fill="#f9fdfe"/><circle cx="87.5" cy="87.5" r="11.2" fill="#f9fdfe"/></g></g><g transform="translate(400 100)"><path d="M0 0h100.5v100.5H0z" fill="#b87936"/><g transform="rotate(180 50 50)"><path d="M0 0H100L0 100Z" fill="#ffe4cc"/></g></g><g transform="translate(0 200)"><path d="M0 0h100.5v100.5H0z" fill="#0e1d21"/><g transform="rotate(180 50 50)"><path d="M0 0H100A100 100 0 0 1 0 100Z" fill="#b87936"/><path d="M0 0H66A66 66 0 0 1 0 66Z" fill="#0b7285"/><path d="M0 0H33A33 33 0 0 1 0 33Z" fill="#b87936"/></g></g><g transform="translate(100 200)"><path d="M0 0h100.5v100.5H0z" fill="#0b7285"/><g transform="rotate(90 50 50)"><path d="M0 0A100 100 0 0 1 100 100A100 100 0 0 1 0 0Z" fill="#7d2d45"/></g></g><g transform="translate(200 200)"><path d="M0 0h100.5v100.5H0z" fill="#0b7285"/><g transform="rotate(270 50 50)"><path d="M0 0H50A50 50 0 0 1 50 100H0Z" fill="#f9fdfe"/></g></g><g transform="translate(300 200)"><path d="M0 0h100.5v100.5H0z" fill="#ffe4cc"/><g transform="rotate(0 50 50)"><path d="M0 50A50 50 0 0 1 100 50Z" fill="#0e1d21"/><path d="M0 100A50 50 0 0 1 100 100Z" fill="#0e1d21"/></g></g><g transform="translate(400 200)"><path d="M0 0h100.5v100.5H0z" fill="#0b7285"/><g transform="rotate(270 50 50)"><path d="M0 0H100A100 100 0 0 1 0 100Z" fill="#ffe4cc"/><path d="M0 0H66A66 66 0 0 1 0 66Z" fill="#b87936"/><path d="M0 0H33A33 33 0 0 1 0 33Z" fill="#ffe4cc"/></g></g><g transform="translate(0 300)"><path d="M0 0h100.5v100.5H0z" fill="#7d2d45"/><g transform="rotate(0 50 50)"><path d="M0 0H100A100 100 0 0 1 0 100Z" fill="#ffe4cc"/></g></g><g transform="translate(100 300)"><path d="M0 0h100.5v100.5H0z" fill="#0b7285"/><g transform="rotate(0 50 50)"><path d="M0 0H50A50 50 0 0 1 50 100H0Z" fill="#b87936"/></g></g><g transform="translate(200 300)"><path d="M0 0h100.5v100.5H0z" fill="#0b7285"/><g transform="rotate(180 50 50)"><path d="M0 0H100L0 100Z" fill="#f9fdfe"/></g></g><g transform="translate(300 300)"><path d="M0 0h100.5v100.5H0z" fill="#0b7285"/><g transform="rotate(270 50 50)"><path d="M0 0H100A100 100 0 0 1 0 100Z" fill="#7d2d45"/></g></g><g transform="translate(400 300)"><path d="M0 0h100.5v100.5H0z" fill="#ffe4cc"/><g transform="rotate(0 50 50)"><path d="M0 0A100 100 0 0 1 100 100A100 100 0 0 1 0 0Z" fill="#0b7285"/></g></g></svg>
 </div>
 <div class="doc">
 <h2>Your color stays exactly as you entered it</h2>
@@ -62,7 +63,7 @@
 <p>Colors are built in <a href="https://bottosson.github.io/posts/oklab/">OKLCH</a>, a color space where equal steps look roughly equal. Ratios are calculated from the final hex codes, after rounding, so the number you see is the number you get.</p>
 </div>
 </main>
-<div class="browse"><div>
+<div class="browse deep"><div>
 <nav aria-labelledby="browse-s"><h2 id="browse-s">Starter palettes</h2><ul>
 <li><a href="starters/health-department.html">Health department</a></li>
 <li><a href="starters/community-clinic.html">Community clinic</a></li>
@@ -86,7 +87,7 @@
 <li><a href="harmonies/monochromatic.html">Monochromatic</a></li>
 </ul></nav>
 </div></div>
-<footer>
+<footer class="deep">
 <p>Contrast follows WCAG 2.1. Passing these checks is one part of an accessible design, so test the finished page too. <a href="guide.html">How Palette Lab works</a></p>
 <p>Your palettes stay in this browser and are yours to use for anything. Nothing is sent anywhere.</p>
 <p>Updated <time datetime="2027-01-01">January 1, 2027</time>.</p>

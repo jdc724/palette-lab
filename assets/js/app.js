@@ -19,8 +19,11 @@ import {
   scale,
   simulate,
 } from './color.js';
+import { glyph, poster } from './art.js';
 import { HARMONIES, LEVELS, MOODS, VISION_TYPES } from './data.js';
 import { FORMATS } from './export.js';
+import { siteTheme } from './theme.js';
+import { createWheel, paint } from './wheel.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) =>
@@ -103,136 +106,109 @@ function store(action) {
 }
 
 /* ---------- wheel ---------- */
-const SPOKES = 48;
-const RINGS = 10;
-const ringL = (i) => 0.24 + (i * 0.7) / (RINGS - 1);
-const radius = (l) => 180 + ((Math.min(0.94, Math.max(0.24, l)) - 0.24) / 0.7) * 250;
-const SVG = 'http://www.w3.org/2000/svg';
-const wheel = $('wheel');
-const make = (name, attributes, parent) => {
-  const el = document.createElementNS(SVG, name);
-  for (const [k, v] of Object.entries(attributes)) el.setAttribute(k, v);
-  parent.append(el);
-  return el;
-};
-const disc = make('g', {}, wheel);
-const spokes = Array.from({ length: SPOKES }, (_, k) => {
-  const g = make('g', { transform: `rotate(${(k * 360) / SPOKES})` }, disc);
-  return Array.from({ length: RINGS }, (_, i) => make('rect', { width: 20, x: radius(ringL(i)) - 10 }, g));
+const wheel = createWheel($('wheel'), {
+  aim({ h, l }) {
+    tune.h = h;
+    if (l !== null) tune.l = l;
+    update({ base: fromTune(tune) }, { done: false, keepTune: true });
+  },
+  done: commit,
 });
-const arms = [0, 1, 2, 3].map(() => make('line', { class: 'arm' }, wheel));
-const hub = make('circle', { cx: 500, cy: 500, r: 130 }, wheel);
-const hubName = make('text', { x: 500, y: 492, class: 'hub-n' }, wheel);
-const hubHex = make('text', { x: 500, y: 532, class: 'hub-h' }, wheel);
-const dots = [0, 1, 2, 3].map(() => make('g', { class: 'dot' }, wheel));
-for (const d of dots) {
-  make('circle', { r: 30, class: 'ring' }, d);
-  make('circle', { r: 21 }, d);
+/** The wheel's markers. Unused ones wait at the base color, so they slide out when needed. */
+function marksFor(p, hue) {
+  const { offsets } = HARMONY[p.settings.harmony];
+  return [0, 1, 2, 3].map((i) => {
+    const color = p.colors[i] ?? p.colors[0];
+    return {
+      h: hue + (offsets[i] ?? 0),
+      l: hexToLch(color.hex).l,
+      hex: color.hex,
+      show: p.colors[i] ? 1 : 0,
+    };
+  });
 }
-const point = (h, r) => [500 + r * Math.cos((h * Math.PI) / 180), 500 + r * Math.sin((h * Math.PI) / 180)];
-
 function drawWheel() {
-  const { offsets } = HARMONY[settings.harmony];
-  disc.setAttribute('transform', `translate(500 500) rotate(${tune.h})`);
-  const strength = Math.max(0.35, tune.v);
-  spokes.forEach((bars, k) => {
-    const offset = (k * 360) / SPOKES;
-    const chosen = offsets.some((o) => (o + 360) % 360 === offset);
-    bars.forEach((bar, i) => {
-      const l = ringL(i);
-      const h = (tune.h + offset) % 360;
-      const height = radius(l) * 2 * Math.tan(Math.PI / SPOKES) * (chosen ? 1.25 : 0.42);
-      bar.setAttribute('fill', lchToHex({ l, c: maxChroma(l, h) * strength, h }));
-      bar.setAttribute('height', height);
-      bar.setAttribute('y', -height / 2);
-    });
+  wheel.show({
+    marks: marksFor(palette, tune.h),
+    strength: tune.v,
+    label: { name: title(colorName(settings.base)), hex: settings.base },
   });
-  hub.setAttribute('fill', settings.base);
-  for (const t of [hubName, hubHex]) t.setAttribute('fill', readableOn(settings.base));
-  hubName.textContent = title(colorName(settings.base));
-  hubHex.textContent = settings.base;
-  dots.forEach((dot, i) => {
-    const color = palette.colors[i];
-    dot.style.display = arms[i].style.display = color ? '' : 'none';
-    if (!color) return;
-    const h = tune.h + offsets[i];
-    const [x, y] = point(h, radius(hexToLch(color.hex).l));
-    const [x1, y1] = point(h, 130);
-    dot.setAttribute('transform', `translate(${x} ${y})`);
-    dot.lastChild.setAttribute('fill', color.hex);
-    for (const [k, v] of Object.entries({ x1, y1, x2: x, y2: y })) arms[i].setAttribute(k, v);
-  });
-  $('wheel-t').textContent =
-    `Color wheel showing a ${harmonyName(settings.harmony).toLowerCase()} palette: ${palette.colors.map((c) => `${c.role} ${c.name} ${c.hex}`).join(', ')}. Use the sliders under Fine-tune the base to change it with a keyboard.`;
+  $('wheel').setAttribute(
+    'aria-label',
+    `Color wheel showing a ${harmonyName(settings.harmony).toLowerCase()} palette: ${palette.colors.map((c) => `${c.role} ${c.name} ${c.hex}`).join(', ')}. Use the sliders under Fine-tune the base to change it with a keyboard.`,
+  );
 }
-function aim(e) {
-  const box = wheel.getBoundingClientRect();
-  const x = ((e.clientX - box.left) / box.width) * 1000 - 500;
-  const y = ((e.clientY - box.top) / box.height) * 1000 - 500;
-  const r = Math.hypot(x, y);
-  tune.h = ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
-  if (r > 150) tune.l = 0.24 + (Math.min(430, Math.max(180, r)) - 180) * (0.7 / 250);
-  update({ base: fromTune(tune) }, { done: false, keepTune: true });
-}
-wheel.addEventListener('pointerdown', (e) => {
-  const box = wheel.getBoundingClientRect();
-  const r = Math.hypot(e.clientX - box.left - box.width / 2, e.clientY - box.top - box.height / 2);
-  if (e.button || r < box.width * 0.14 || r > box.width * 0.47) return;
-  wheel.setPointerCapture(e.pointerId);
-  aim(e);
-});
-wheel.addEventListener('pointermove', (e) => wheel.hasPointerCapture(e.pointerId) && aim(e));
-wheel.addEventListener('pointerup', commit);
-wheel.addEventListener('pointercancel', commit);
 
-/* ---------- palette panel ---------- */
-function previewHtml(t, mode) {
-  const n = t.roles.length;
-  const r = (i) => t.roles[i % n];
-  const heights = [56, 88, 70, 100].slice(0, n);
-  return `<div class="mock" role="img" aria-label="Sample page in the ${mode} theme with a heading, text, a link, buttons, a form field, a notice and a small bar chart" style="background:${t.bg};color:${t.text}">
-<div class="mock-main"><p class="mock-h">Flu shots, no appointment needed</p>
+/* ---------- palette ---------- */
+function siteHtml(t, mode) {
+  const r = (i) => t.roles[i % t.roles.length];
+  const bars = [52, 84, 66, 100, 74, 92];
+  return `<div class="mock" role="img" aria-label="Sample clinic website in the ${mode} theme, with a heading, text, a link, buttons, a notice, a form field and a bar chart" style="background:${t.bg};color:${t.text}">
+<p class="mock-top"><b>Riverside Clinic</b><span style="color:${t.muted}">${title(mode)} theme</span></p>
+<p class="mock-h">Flu shots, no appointment needed</p>
 <p>Walk in any weekday. <span style="color:${r(0).text};text-decoration:underline">See clinic hours</span></p>
-<p style="color:${t.muted}">Bring your insurance card if you have one.</p>
 <p class="mock-row"><span class="mock-b" style="background:${r(0).fill};color:${r(0).onFill}">Find a clinic</span><span class="mock-b" style="background:${r(1).fill};color:${r(1).onFill}">Get a reminder</span></p>
-<p class="mock-i" style="border-color:${t.edge};color:${t.muted}">ZIP code</p></div>
-<div class="mock-side" style="background:${t.surface}"><p class="mock-n" style="background:${r(1).soft};color:${r(1).text}">Closed on Monday</p>
-<div class="bars">${heights.map((h, i) => `<span style="height:${h}%;background:${r(i).fill}"></span>`).join('')}</div>
-<p style="color:${t.muted}">Visits by clinic</p></div>
+<p class="mock-n" style="background:${r(1).soft};color:${r(1).text}">Closed on Monday</p>
+<p class="mock-i" style="border-color:${t.edge};color:${t.muted}">ZIP code</p>
+<div class="mock-c" style="background:${t.surface}"><div class="bars">${bars.map((h, i) => `<span style="height:${h}%;background:${r(i).fill}"></span>`).join('')}</div><p style="color:${t.muted}">Visits by clinic</p></div>
 </div>`;
 }
-const mode = (name) => document.querySelector(`input[name=${name}]:checked`).value;
-const drawPreview = () => ($('preview').innerHTML = previewHtml(palette[mode('mode')], mode('mode')));
-
+function drawBands() {
+  const list = $('colors');
+  if (list.children.length !== palette.colors.length)
+    list.innerHTML = palette.colors
+      .map(
+        (c) =>
+          `<li><span class="role">${title(c.role)}</span><span class="name"></span><button type="button"><span data-label></span><span class="vh">, copy ${c.role} color</span></button></li>`,
+      )
+      .join('');
+  // Reuse the same elements so the colors can glide from one palette to the next.
+  palette.colors.forEach((c, i) => {
+    const li = list.children[i];
+    li.style.background = c.hex;
+    li.style.color = readableOn(c.hex);
+    li.children[1].textContent = title(c.name);
+    const button = li.querySelector('button');
+    button.dataset.copy = c.hex;
+    const label = button.firstChild;
+    clearTimeout(label.timer);
+    delete label.dataset.was;
+    label.textContent = c.hex;
+  });
+}
 function drawPanel() {
   $('p-title').textContent = `${harmonyName(settings.harmony)} palette`;
-  $('colors').innerHTML = palette.colors
-    .map(
-      (c, i) =>
-        `<li style="background:${c.hex};color:${readableOn(c.hex)}"><span class="role">${title(c.role)}</span><span>${title(c.name)}</span><button type="button" data-copy="${c.hex}"><span data-label>${c.hex}</span><span class="vh">, copy ${c.role} color</span></button>${i ? '' : '<span class="vh">This is your base color.</span>'}</li>`,
-    )
-    .join('');
-  drawPreview();
-  const changed = palette.colors.filter((c, i) => palette.light.roles[i].text !== c.hex);
-  const list = new Intl.ListFormat('en').format(changed.map((c) => c.role));
+  drawBands();
+  const light = palette.light;
+  $('work').innerHTML =
+    `<div class="sheet" role="img" aria-label="Sample poster with a geometric pattern in the palette colors">${poster(palette, 4, 5)}<div style="background:${light.roles[0].fill};color:${light.roles[0].onFill}"><p class="sheet-h">Summer health fair</p><p>Free checkups, food and music. Saturday, June 12.</p></div></div>${siteHtml(light, 'light')}${siteHtml(palette.dark, 'dark')}`;
+  const changed = palette.colors.filter((c, i) => light.roles[i].text !== c.hex);
+  const names = new Intl.ListFormat('en').format(changed.map((c) => c.role));
+  const many = changed.length > 1;
   const gray = hexToLch(settings.base).c < 0.02;
   $('p-note').innerHTML =
     (changed.length
-      ? `${title(list)} ${changed.length > 1 ? 'aren’t' : 'isn’t'} dark enough for text on a light page, so ${changed.length > 1 ? 'they have' : 'it has'} a darker text version. `
-      : 'Every color works as text on a light page without changes. ') +
+      ? `${title(names)} ${many ? 'need' : 'needs'} a darker version for small text on a light page, so Palette Lab made ${many ? 'them' : 'one'} and left the ${many ? 'originals' : 'original'} alone. `
+      : 'Every color already works as small text on a light page, so nothing was changed. ') +
     `<a href="#contrast">See all ${pairs(palette, 'light').length * 2} checked pairs</a>` +
     (gray ? '. Your base is gray, so its companions are gray too. Raise the vividness for more color.' : '');
-  $('scales').innerHTML = palette.colors
-    .map(
-      (c) =>
-        `<h4>${title(c.role)}</h4><ul class="scale">${scale(c.hex)
-          .map(
-            (hex, i) =>
-              `<li><button type="button" data-copy="${hex}" style="background:${hex};color:${readableOn(hex)}"><span class="vh">${title(c.role)} </span><span data-label>${STEPS[i]}</span><span class="vh">, ${hex}</span></button></li>`,
-          )
-          .join('')}</ul>`,
-    )
-    .join('');
+  $('scales').innerHTML =
+    '<h2 class="vh">Tints and shades. Select one to copy its hex code.</h2>' +
+    palette.colors
+      .map(
+        (c) =>
+          `<ul class="scale" aria-label="${title(c.role)} tints and shades">${scale(c.hex)
+            .map(
+              (hex, i) =>
+                `<li><button type="button" data-copy="${hex}" style="background:${hex};color:${readableOn(hex)}"><span class="vh">${title(c.role)} </span><span data-label>${STEPS[i]}</span><span class="vh">, ${hex}</span></button></li>`,
+            )
+            .join('')}</ul>`,
+      )
+      .join('');
+}
+function dress() {
+  for (const [name, value] of Object.entries(siteTheme(palette)))
+    document.documentElement.style.setProperty(name, value);
 }
 document.addEventListener('click', (e) => {
   const button = e.target.closest('[data-copy]');
@@ -241,7 +217,10 @@ document.addEventListener('click', (e) => {
 
 /* ---------- controls ---------- */
 const options = (items) => items.map((i) => `<option value="${i.id}">${esc(i.name)}</option>`).join('');
-$('harmony').innerHTML = options(HARMONIES);
+$('harmony').innerHTML = HARMONIES.map(
+  (h) =>
+    `<label><input type="radio" name="harmony" value="${h.id}"><span>${glyph(HARMONY[h.id].offsets, HARMONY[h.id].strength)}${h.name}</span></label>`,
+).join('');
 $('mood').innerHTML = options(MOODS);
 $('level').innerHTML = options(LEVELS);
 
@@ -249,7 +228,8 @@ function drawControls() {
   if (document.activeElement !== $('base') || parseHex($('base').value) !== settings.base)
     $('base').value = settings.base;
   $('picker').value = settings.base;
-  for (const k of ['harmony', 'mood', 'level']) $(k).value = settings[k];
+  for (const k of ['mood', 'level']) $(k).value = settings[k];
+  document.querySelector(`input[name=harmony][value=${settings.harmony}]`).checked = true;
   const value = { h: Math.round(tune.h) % 360, l: Math.round(tune.l * 100), v: Math.round(tune.v * 100) };
   for (const k of ['h', 'l', 'v']) $(`s-${k}`).value = value[k];
   $('s-h').setAttribute('aria-valuetext', `${value.h} degrees, ${colorName(settings.base)}`);
@@ -298,6 +278,7 @@ $('shuffle').addEventListener('click', () => {
     : lchToHex({ l, c: maxChroma(l, h) * (0.55 + Math.random() * 0.4), h });
   baseError('');
   update({ base, harmony });
+  wheel.wave();
   say(describe());
 });
 $('undo').addEventListener('click', () => {
@@ -315,11 +296,12 @@ $('link').addEventListener('click', () =>
   copy(new URL(`${query(settings)}#palette`, location.href).href, $('link'), 'Link'),
 );
 document.addEventListener('change', (e) => {
-  if (e.target.name === 'mode') drawPreview();
+  if (e.target.name === 'harmony') update({ harmony: e.target.value });
   if (e.target.name === 'pmode') drawPairs();
 });
 
 /* ---------- contrast ---------- */
+const mode = (name) => document.querySelector(`input[name=${name}]:checked`).value;
 function drawPairs() {
   const list = pairs(palette, mode('pmode'));
   const passed = list.filter((p) => p.passes).length;
@@ -350,9 +332,9 @@ function drawChecker() {
     ['Body text, AAA', 7],
     ['Large text, AAA', 4.5],
   ];
-  $('c-out').innerHTML =
-    `<div class="verdict"><p class="ratio">${ratioText(ratio)}</p><p class="swatch" aria-hidden="true" style="background:${back};color:${front}">The quick brown fox <b>jumps over</b></p></div>
+  $('c-out').innerHTML = `<p class="ratio">${ratioText(ratio)}</p>
 <ul class="tests">${tests.map(([name, needs]) => `<li><strong>${ratio >= needs ? 'Pass' : 'Fail'}</strong> ${name} <span class="mut">${needs}:1</span></li>`).join('')}</ul>`;
+  $('c-sample').style.cssText = `background:${back};color:${front}`;
   const target = ratio < 4.5 ? 4.5 : ratio < 7 ? 7 : 0;
   const fix = target && nearest(front, (x) => contrast(x, back) >= target);
   $('c-fix').innerHTML = fix
@@ -389,9 +371,16 @@ function drawVision() {
     // The generator works to the same threshold, with a little room for rounding.
     const clear = near.difference >= DISTINCT - 0.001;
     return `<li><div><h2>${v.name}</h2><p class="mut">${v.about}</p><p><strong>${clear ? 'All colors stay apart.' : 'Hard to tell apart.'}</strong> Closest pair: ${names}.</p></div>
-<div class="strip" aria-hidden="true">${hexes.map((h) => `<span style="background:${simulate(h, v.id)}"></span>`).join('')}</div></li>`;
+<canvas aria-hidden="true" data-vision="${v.id}"></canvas><div class="strip" aria-hidden="true">${hexes.map((h) => `<span style="background:${simulate(h, v.id)}"></span>`).join('')}</div></li>`;
   }).join('');
+  drawDiscs();
 }
+
+function drawDiscs() {
+  for (const canvas of document.querySelectorAll('[data-vision]'))
+    paint(canvas, { marks: marksFor(palette, tune.h), strength: tune.v, vision: canvas.dataset.vision });
+}
+addEventListener('resize', () => view === 'vision' && drawDiscs());
 
 /* ---------- export ---------- */
 $('format').innerHTML = options(FORMATS);
@@ -433,11 +422,7 @@ function drawSaved() {
     ? saved
         .map(
           (s, i) =>
-            `<li><div class="strip" aria-hidden="true">${generate(s)
-              .colors.map((c) => `<span style="background:${c.hex}"></span>`)
-              .join(
-                '',
-              )}</div><div class="f"><label for="n-${i}">Name</label><input id="n-${i}" data-name="${i}" maxlength="60" autocomplete="off" value="${esc(s.name)}"></div><div class="row"><a class="btn" href="${esc(query(s))}#palette" data-open="${i}">Open<span class="vh"> ${esc(s.name)}</span></a><button type="button" data-remove="${i}">Remove<span class="vh"> ${esc(s.name)}</span></button></div></li>`,
+            `<li>${poster(generate(s), 4, 3)}<div class="f"><label for="n-${i}">Name</label><input id="n-${i}" data-name="${i}" maxlength="60" autocomplete="off" value="${esc(s.name)}"></div><div class="row"><a class="btn" href="${esc(query(s))}#palette" data-open="${i}">Open<span class="vh"> ${esc(s.name)}</span></a><button type="button" data-remove="${i}">Remove<span class="vh"> ${esc(s.name)}</span></button></div></li>`,
         )
         .join('')
     : '<li class="empty"><p>Nothing saved yet. Make a palette you like, then choose Save.</p><a class="btn" href="#palette">Make a palette</a></li>';
@@ -495,6 +480,7 @@ $('saved-list').addEventListener('click', (e) => {
 /* ---------- views ---------- */
 let view = null;
 function render() {
+  dress();
   if (view === 'palette') {
     drawControls();
     drawWheel();

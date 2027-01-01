@@ -13,26 +13,29 @@ const shot = async (path, name) => {
   await page.goto('about:blank');
   await page.goto(url + path);
   await page.evaluate('document.fonts.ready');
+  await page.waitForTimeout(1800);
   await page.screenshot({ path: `${img}${name}.png` });
 };
 await shot('', 'screenshot-palette');
 await shot('#contrast', 'screenshot-contrast');
 await shot('#vision', 'screenshot-vision');
 
-// social card: the real wheel beside the name
+// social card: the real first view, without the controls
 await page.goto('about:blank');
-await page.goto(url);
 await page.setViewportSize({ width: 1200, height: 630 });
+await page.goto(url);
 await page.evaluate(() => {
-  const wheel = document.getElementById('wheel');
-  wheel.style.cssText = 'width:600px;max-width:none;margin:0';
   const words = document.createElement('div');
   words.innerHTML =
-    '<p style="font-size:92px;font-weight:850;letter-spacing:-.045em;line-height:.95">Palette Lab</p><p style="font-size:34px;line-height:1.25;margin-top:24px">Harmonious color palettes that people can read</p>';
+    '<p style="font:100px/.95 var(--display);letter-spacing:-.04em">Palette Lab</p><p style="font-size:33px;line-height:1.25;margin-top:26px">Color everyone can read</p>';
+  const wheel = document.getElementById('wheel');
+  wheel.style.cssText = 'width:640px;max-width:none';
+  document.body.className = 'deep';
   document.body.replaceChildren(words, wheel);
   document.body.style.cssText =
-    'display:grid;grid-template-columns:1fr 600px;align-items:center;gap:24px;height:630px;padding:0 15px 0 60px;background:#bdbdbd;overflow:hidden';
+    'display:grid;grid-template-columns:1fr 640px;align-items:center;height:630px;padding:0 0 0 56px;overflow:hidden';
 });
+await page.waitForTimeout(1800);
 await page.screenshot({ path: `${img}social-card.png` });
 
 await page.setViewportSize({ width: 180, height: 180 });

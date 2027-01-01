@@ -43,7 +43,7 @@ Don't edit files in `starters/` or `harmonies/`, `guide.html`, `sitemap.xml`, `4
 
 ## Accessibility
 
-Changes must meet WCAG 2.1 AA. The tests catch common failures, but please also try your change with only a keyboard, at 200% zoom, and with a screen reader if you can. Keep the interface gray so that it never tints how people see their palette.
+Changes must meet WCAG 2.1 AA. The tests catch common failures, but please also try your change with only a keyboard, at 200% zoom, and with a screen reader if you can. The site wears the current palette, so never hard-code an interface color: use the custom properties from [`assets/js/theme.js`](assets/js/theme.js), which are solved for contrast.
 
 ## Licensing
 

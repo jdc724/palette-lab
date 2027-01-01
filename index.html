@@ -7,8 +7,7 @@
 <title>Palette Lab: Accessible Color Palette Generator</title>
 <meta name="description" content="Generate harmonious color palettes that pass WCAG contrast and stay distinct for color-blind readers. Free, private, with CSS, Tailwind and design token export.">
 <link rel="canonical" href="https://jdc724.github.io/palette-lab/">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1c1c1c" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#002028">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Palette Lab">
 <meta property="og:title" content="Palette Lab: Accessible Color Palette Generator">
@@ -21,13 +20,14 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<style>:root{--bg:light-dark(#f9fdfe, #0f181a);--ink:light-dark(#0e1d21, #e2f6fb);--mut:light-dark(#53676d, #93a9af);--line:light-dark(#cbdbdf, #364246);--edge:light-dark(#6f858a, #6f858a);--soft:light-dark(#e9f4f7, #1a2528);--fill:light-dark(#0b7285, #15778a);--on-fill:light-dark(#ffffff, #ffffff);--deep:#002028;--deep-ink:#e9faff;--deep-mut:#9ac7d2;--deep-line:#004552;--deep-edge:#5191a1;--deep-soft:#002f38;--deep-fill:#368fa2}</style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Palette Lab","url":"https://jdc724.github.io/palette-lab/","inLanguage":"en"},{"@type":"WebApplication","name":"Palette Lab","url":"https://jdc724.github.io/palette-lab/","description":"Generate harmonious color palettes that pass WCAG contrast and stay distinct for color-blind readers. Free, private, with CSS, Tailwind and design token export.","applicationCategory":"DesignApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://jdc724.github.io/palette-lab/assets/img/social-card.png","dateModified":"2027-01-01"}]}</script>
 <!-- seo:end -->
 <link rel="stylesheet" href="assets/css/app.css">
 </head>
 <body>
 <a class="skip" href="#main" id="skip">Skip to main content</a>
-<header>
+<header class="deep">
 <a class="brand" href="./">Palette Lab</a>
 <nav aria-label="Main"><ul>
 <li><a href="#palette">Palette</a></li><li><a href="#contrast">Contrast</a></li><li><a href="#vision">Color vision</a></li><li><a href="#export">Export</a></li><li><a href="#saved">Saved</a></li><li><a href="starters/">Starters</a></li><li><a href="harmonies/">Harmonies</a></li>
@@ -36,39 +36,38 @@
 <main id="main" tabindex="-1">
 <noscript><p class="page">Palette Lab needs JavaScript to generate colors. The <a href="starters/">starter palettes</a> work without it.</p></noscript>
 <section id="v-palette" aria-labelledby="h-palette">
-<div class="stage">
-<h1 id="h-palette" tabindex="-1">Generate a palette people can read</h1>
-<div class="bench">
+<div class="stage deep">
 <form id="controls">
+<h1 id="h-palette" tabindex="-1">Color everyone can read</h1>
+<p class="lead">Pick one color and get a palette that passes WCAG contrast and works for color-blind readers. This whole page is wearing it.</p>
 <div class="f"><label for="base">Base color</label>
-<div class="base"><input type="color" id="picker" aria-label="Pick the base color"><input id="base" type="text" autocomplete="off" spellcheck="false" maxlength="7" aria-describedby="base-e"></div>
+<div class="base"><input type="color" id="picker" aria-label="Pick the base color"><input id="base" type="text" autocomplete="off" spellcheck="false" maxlength="7" aria-describedby="base-e"><button type="button" class="go" id="shuffle">New palette</button></div>
 <p id="base-e" class="err" role="alert"></p></div>
-<div class="f"><label for="harmony">Harmony</label><select id="harmony"></select></div>
+<fieldset class="chips"><legend>Harmony</legend><div id="harmony"></div></fieldset>
+<div class="pair">
 <div class="f"><label for="mood">Companion colors</label><select id="mood"></select></div>
 <div class="f"><label for="level">Contrast level</label><select id="level"></select></div>
+</div>
 <details><summary>Fine-tune the base</summary>
 <div class="f"><label for="s-h">Hue</label><input type="range" id="s-h" min="0" max="359" step="1"></div>
 <div class="f"><label for="s-l">Lightness</label><input type="range" id="s-l" min="5" max="97" step="1"></div>
 <div class="f"><label for="s-v">Vividness</label><input type="range" id="s-v" min="0" max="100" step="1"></div>
+<div class="check"><input type="checkbox" id="keep"><label for="keep">Keep my base color when I choose New palette</label></div>
 </details>
-<div class="row"><button type="button" class="go" id="shuffle">New palette</button><button type="button" id="undo" disabled>Undo</button></div>
-<div class="check"><input type="checkbox" id="keep"><label for="keep">Keep my base color</label></div>
+<div class="row"><button type="button" id="undo" disabled>Undo</button><button type="button" id="save">Save</button><button type="button" id="link">Copy link</button></div>
 </form>
-<div class="wheelbox"><svg id="wheel" viewBox="0 0 1000 1000" role="img" aria-labelledby="wheel-t"><title id="wheel-t">Color wheel</title></svg></div>
+<div class="wheelbox"><canvas id="wheel" role="img" aria-label="Color wheel"></canvas></div>
 </div>
-</div>
-<div class="panel">
-<div class="row sp"><h2 id="p-title"></h2><div class="row"><button type="button" id="save">Save</button><button type="button" id="link">Copy link</button></div></div>
-<ul id="colors" class="colors"></ul>
-<div class="row sp"><h3>In use</h3><fieldset class="seg"><legend class="vh">Preview theme</legend><label><input type="radio" name="mode" value="light" checked><span>Light</span></label><label><input type="radio" name="mode" value="dark"><span>Dark</span></label></fieldset></div>
-<div id="preview"></div>
-<p id="p-note" class="note"></p>
-<details id="tints"><summary>Tints and shades</summary><p class="mut">Select a shade to copy its hex code.</p><div id="scales"></div></details>
-</div>
+<h2 id="p-title" class="vh"></h2>
+<ul id="colors" class="bands"></ul>
+<div class="work" id="work"></div>
+<div class="talk"><h2>Your color stays yours</h2><p id="p-note"></p></div>
+<div id="scales"></div>
 </section>
-<section class="page" id="v-contrast" hidden aria-labelledby="h-contrast">
-<h1 id="h-contrast" tabindex="-1">Contrast</h1>
-<p class="lead">Check any two colors, then see every pair your palette promises.</p>
+<section id="v-contrast" hidden aria-labelledby="h-contrast">
+<div class="hero deep"><h1 id="h-contrast" tabindex="-1">Contrast</h1><p class="lead">Check any two colors, then see every pair your palette promises.</p></div>
+<div class="duel">
+<div class="page">
 <h2>Check two colors</h2>
 <div class="checker">
 <div class="f"><label for="c-front">Text color</label><input id="c-front" type="text" autocomplete="off" spellcheck="false" maxlength="7" aria-describedby="c-e"></div>
@@ -78,34 +77,39 @@
 <p id="c-e" class="err" role="alert"></p>
 <div id="c-out" role="status"></div>
 <div class="row" id="c-fix"></div>
+</div>
+<div id="c-sample" class="bigsample" aria-hidden="true"><span>Aa</span><p>The quick brown fox jumps over the lazy dog</p></div>
+</div>
+<div class="page">
 <h2>Pairs in this palette</h2>
 <div class="row sp"><p id="pairs-n" role="status"></p><fieldset class="seg"><legend class="vh">Theme</legend><label><input type="radio" name="pmode" value="light" checked><span>Light</span></label><label><input type="radio" name="pmode" value="dark"><span>Dark</span></label></fieldset></div>
 <div class="scroll" tabindex="0" role="region" aria-label="Contrast pairs table"><table><thead><tr><th scope="col">Sample</th><th scope="col">Use</th><th scope="col">Colors</th><th scope="col">Ratio</th><th scope="col">Needs</th><th scope="col">Result</th></tr></thead><tbody id="pairs"></tbody></table></div>
+</div>
 </section>
-<section class="page" id="v-vision" hidden aria-labelledby="h-vision">
-<h1 id="h-vision" tabindex="-1">Color vision</h1>
-<p class="lead">How the palette looks with different types of color vision. Companion colors are chosen so every pair stays apart in all five.</p>
+<section id="v-vision" hidden aria-labelledby="h-vision">
+<div class="hero deep"><h1 id="h-vision" tabindex="-1">Color vision</h1><p class="lead">How the palette looks with different types of color vision. Companion colors are chosen so every pair stays apart in all five.</p></div>
 <ul id="visions" class="visions"></ul>
-<p class="note">Simulations are estimates, and people’s vision varies. Pair color with a label, icon or pattern whenever it carries meaning.</p>
+<p class="page">Simulations are estimates, and people’s vision varies. Pair color with a label, icon or pattern whenever it carries meaning.</p>
 </section>
-<section class="page" id="v-export" hidden aria-labelledby="h-export">
-<h1 id="h-export" tabindex="-1">Export</h1>
-<p class="lead">Take the palette into your website, design tool or document.</p>
-<div class="f" style="max-width:420px"><label for="format">Format</label><select id="format"></select></div>
+<section id="v-export" hidden aria-labelledby="h-export">
+<div class="hero deep"><h1 id="h-export" tabindex="-1">Export</h1><p class="lead">Take the palette into your website, design tool or document.</p></div>
+<div class="page">
+<div class="row end"><div class="f"><label for="format">Format</label><select id="format"></select></div><button type="button" class="go" id="x-copy">Copy</button><button type="button" id="x-down">Download</button></div>
 <p id="x-note" class="mut"></p>
-<div class="row"><button type="button" class="go" id="x-copy">Copy</button><button type="button" id="x-down">Download</button></div>
 <label for="x-code" class="lab">File contents</label>
-<textarea id="x-code" readonly rows="20" spellcheck="false" wrap="off"></textarea>
+<textarea id="x-code" readonly rows="22" spellcheck="false" wrap="off"></textarea>
+</div>
 </section>
-<section class="page" id="v-saved" hidden aria-labelledby="h-saved">
-<h1 id="h-saved" tabindex="-1">Saved palettes</h1>
-<p class="lead">Saved in this browser only. Clearing your browser data removes them, so export anything you need to keep.</p>
+<section id="v-saved" hidden aria-labelledby="h-saved">
+<div class="hero deep"><h1 id="h-saved" tabindex="-1">Saved palettes</h1><p class="lead">Saved in this browser only. Clearing your browser data removes them, so export anything you need to keep.</p></div>
+<div class="page">
 <div id="removed" class="row"></div>
-<ul id="saved-list" class="saved"></ul>
+<ul id="saved-list" class="gallery"></ul>
+</div>
 </section>
 </main>
 <!-- browse:start -->
-<div class="browse"><div>
+<div class="browse deep"><div>
 <nav aria-labelledby="browse-s"><h2 id="browse-s">Starter palettes</h2><ul>
 <li><a href="starters/health-department.html">Health department</a></li>
 <li><a href="starters/community-clinic.html">Community clinic</a></li>
@@ -131,7 +135,7 @@
 </div></div>
 <!-- browse:end -->
 <!-- footer:start -->
-<footer>
+<footer class="deep">
 <p>Contrast follows WCAG 2.1. Passing these checks is one part of an accessible design, so test the finished page too. <a href="guide.html">How Palette Lab works</a></p>
 <p>Your palettes stay in this browser and are yours to use for anything. Nothing is sent anywhere.</p>
 <p>Updated <time datetime="2027-01-01">January 1, 2027</time>.</p>

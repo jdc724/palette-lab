@@ -8,10 +8,11 @@ Generate harmonious and accessible color palettes.
 
 **[Open the lab](https://jdc724.github.io/palette-lab/)** · [Starter palettes](https://jdc724.github.io/palette-lab/starters/) · [Color harmonies](https://jdc724.github.io/palette-lab/harmonies/) · [Guide](https://jdc724.github.io/palette-lab/guide.html)
 
-[![A color wheel with three linked colors beside the palette it makes: teal, dark pink and orange, shown on a sample web page](assets/img/screenshot-palette.png)](https://jdc724.github.io/palette-lab/)
+[![The lab wearing a teal palette: a large halftone color wheel with three linked colors, above wide bands of teal, dark pink and orange](assets/img/screenshot-palette.png)](https://jdc724.github.io/palette-lab/)
 
 ## What it does
 
+- **Wears what it makes.** The whole site is repainted in your palette, so every page is a live test of it.
 - **Starts from one color.** Type a hex code, drag the wheel or ask for a new palette. Your color is kept exactly as entered.
 - **Finds companions.** Six harmonies: complementary, analogous, split complementary, triadic, square and monochromatic.
 - **Solves contrast for you.** Buttons, links, borders and text are adjusted until every listed pair passes WCAG 2.1 AA or AAA, in light and dark themes.
@@ -60,8 +61,11 @@ npm run images     # retake the screenshots
 index.html               The app
 assets/js/color.js       Color engine
 assets/js/data.js        Harmonies, starters and other written content
+assets/js/theme.js       Dresses the site in a palette
+assets/js/wheel.js       Halftone color wheel
+assets/js/art.js         Poster patterns made from a palette
 assets/js/export.js      Export formats
-assets/js/app.js         Wheel, panels and views
+assets/js/app.js         Controls and views
 starters/, harmonies/    Generated pages
 scripts/                 Build, checks and tests
 site.json                Site address and last-updated date
@@ -75,4 +79,4 @@ The target is WCAG 2.1 AA. Everything on the wheel can also be done with ordinar
 
 Code is under the [MIT License](LICENSE). Written content, meaning the text in `assets/js/data.js` and the generated pages, is under [CC BY 4.0](LICENSE-CONTENT). Palettes you make are yours.
 
-OKLab is by Björn Ottosson. The color vision simulation uses the model by [Machado, Oliveira and Fernandes (2009)](https://doi.org/10.1109/TVCG.2009.113). [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk) is under the [SIL Open Font License](assets/fonts/OFL.txt). The photo of John Corbin isn't covered by these licenses.
+OKLab is by Björn Ottosson. The color vision simulation uses the model by [Machado, Oliveira and Fernandes (2009)](https://doi.org/10.1109/TVCG.2009.113). [Schibsted Grotesk](assets/fonts/OFL-schibsted-grotesk.txt) and [Dela Gothic One](assets/fonts/OFL-dela-gothic-one.txt) are under the SIL Open Font License. The photo of John Corbin isn't covered by these licenses.

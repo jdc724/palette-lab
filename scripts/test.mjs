@@ -41,7 +41,9 @@ try {
   // features
   const page = await open({ viewport: { width: 1300, height: 900 } });
   await page.goto(url);
-  assert.ok(await page.isVisible('#connect'), 'the invitation shows on a first visit');
+  assert.ok(await page.isHidden('#connect'), 'the invitation leaves the first view clear');
+  await page.evaluate(() => scrollTo(0, innerHeight));
+  await page.waitForSelector('#connect:not([hidden])');
   await page.focus('#connect-close');
   await page.keyboard.press('Enter');
   assert.ok(await page.isHidden('#connect'), 'the invitation closes from the keyboard');
@@ -54,7 +56,9 @@ try {
   await page.press('#base', 'Tab');
   assert.equal(await page.getAttribute('#base', 'aria-invalid'), null);
   assert.equal(await first(page), '#b3261e', 'a typed color is used exactly');
-  await page.selectOption('#harmony', 'square');
+  await page.focus('input[name=harmony]:checked');
+  while ((await page.getAttribute('input[name=harmony]:checked', 'value')) !== 'square')
+    await page.keyboard.press('ArrowRight');
   assert.equal(await page.locator('#colors li').count(), 4);
   assert.match(page.url(), /base=b3261e&harmony=square/, 'the address holds the palette');
   await page.reload();
@@ -64,6 +68,7 @@ try {
   await page.focus('#s-h');
   await page.keyboard.press('ArrowRight');
   assert.notEqual(await first(page), '#b3261e', 'the hue slider works from the keyboard');
+  const worn = () => page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--deep'));
   await page.click('#undo');
   assert.equal(await first(page), '#b3261e', 'undo goes back one step');
   const wheel = await page.locator('#wheel').boundingBox();
@@ -72,13 +77,16 @@ try {
   await page.mouse.move(wheel.x + wheel.width * 0.2, wheel.y + wheel.height * 0.5, { steps: 4 });
   await page.mouse.up();
   const dragged = await first(page);
+  const before = await worn();
   assert.notEqual(dragged, '#b3261e', 'dragging the wheel changes the base');
+  await page.evaluate(() => (document.querySelector('#controls details').open = true));
   await page.check('#keep');
   await page.click('#shuffle');
   assert.equal(await first(page), dragged, 'the base can be kept');
   await page.uncheck('#keep');
   await page.click('#shuffle');
   assert.notEqual(await first(page), dragged, 'a new palette has a new base');
+  assert.notEqual(await worn(), before, 'the page wears the new palette');
 
   await page.click('#colors li:first-child button');
   assert.equal(
@@ -141,7 +149,6 @@ try {
       await view.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)));
       await audit(view, `${path || 'home'} at ${width}px`);
       if (!path) {
-        await view.check('input[name=mode][value=dark]', { force: true });
         await view.fill('#base', 'x');
         await view.press('#base', 'Tab');
         await audit(view, `home with an error at ${width}px`);

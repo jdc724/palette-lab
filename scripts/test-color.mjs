@@ -19,6 +19,7 @@ import {
   scale,
   visionTypes,
 } from '../assets/js/color.js';
+import { deepTheme } from '../assets/js/theme.js';
 import { FORMATS } from '../assets/js/export.js';
 
 // known values
@@ -73,6 +74,15 @@ for (const base of bases) {
             checked++;
             assert.ok(pair.passes, `${label} ${mode}: ${pair.use} is ${ratioText(pair.ratio)}`);
           }
+        const d = deepTheme(p);
+        for (const [name, front, back, needs] of [
+          ['text', d.ink, d.bg, 7],
+          ['text on fields', d.ink, d.soft, 7],
+          ['muted text', d.mut, d.bg, 7],
+          ['borders', d.edge, d.bg, 3],
+          ['button label', d.onFill, d.fill, 4.5],
+        ])
+          assert.ok(contrast(front, back) >= needs, `${label}: site ${name} on the deep areas`);
         for (const type of visionTypes)
           assert.ok(
             closestPair(

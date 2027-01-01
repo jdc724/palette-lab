@@ -5,8 +5,10 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HARMONY, cleanSettings, generate, pairs, ratioText, readableOn } from '../assets/js/color.js';
+import { glyph, poster } from '../assets/js/art.js';
 import { HARMONIES, LEVELS, MOODS, STARTERS } from '../assets/js/data.js';
 import { FORMATS } from '../assets/js/export.js';
+import { siteTheme } from '../assets/js/theme.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const {
@@ -28,13 +30,19 @@ const labLink = (s) => esc(`../?${new URLSearchParams({ ...s, base: s.base.slice
 const jsonLd = (data) =>
   `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...data }).replace(/</g, '\\u003c')}</script>`;
 
+// Each page wears a palette: its own if it has one, otherwise the default.
+const wear = (p) =>
+  `<style>:root{${Object.entries(siteTheme(p))
+    .map(([name, value]) => `${name}:${value}`)
+    .join(';')}}</style>`;
+const DEFAULT = generate({});
+
 /* ---------- shared pieces ---------- */
-function seo({ title, description, path, base, data }) {
+function seo({ title, description, path, base, data, palette = DEFAULT }) {
   return `<title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${SITE}${path}">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1c1c1c" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="${siteTheme(palette)['--deep']}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${NAME}">
 <meta property="og:title" content="${esc(title)}">
@@ -47,10 +55,11 @@ function seo({ title, description, path, base, data }) {
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${base}assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${base}assets/img/apple-touch-icon.png">
+${wear(palette)}
 ${jsonLd(data)}`;
 }
 
-const browse = (base) => `<div class="browse"><div>
+const browse = (base) => `<div class="browse deep"><div>
 <nav aria-labelledby="browse-s"><h2 id="browse-s">Starter palettes</h2><ul>
 ${list(STARTERS, (s) => `<li><a href="${base}starters/${s.slug}.html">${esc(s.name)}</a></li>`)}
 </ul></nav>
@@ -73,14 +82,27 @@ const connect = (base) =>
 <script src="${base}assets/js/connect.js" defer></script>`
     : '';
 
-const footer = (base) => `<footer>
+const footer = (base) => `<footer class="deep">
 <p>Contrast follows WCAG 2.1. Passing these checks is one part of an accessible design, so test the finished page too. <a href="${base}guide.html">How Palette Lab works</a></p>
 <p>Your palettes stay in this browser and are yours to use for anything. Nothing is sent anywhere.</p>
 <p>Updated <time datetime="${UPDATED}">${new Date(UPDATED + 'T12:00:00Z').toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' })}</time>.</p>
 <nav aria-label="Footer"><ul><li><a href="${base || './'}">Open the lab</a></li><li><a href="${repository}">Source code on GitHub</a></li><li><a href="${repository}/issues/new/choose">Report a problem</a></li></ul></nav>
 </footer>${connect(base)}`;
 
-function page({ title, description, path, heading, lead, cta, main, crumbs, type = 'WebPage', section }) {
+function page({
+  title,
+  description,
+  path,
+  heading,
+  lead,
+  cta,
+  main,
+  crumbs,
+  type = 'WebPage',
+  section,
+  palette,
+  art = poster(palette ?? DEFAULT, 5, 4),
+}) {
   const base = path.includes('/') ? '../' : '';
   const trail = [['Home', '', base || './'], ...crumbs];
   const data = {
@@ -112,22 +134,23 @@ function page({ title, description, path, heading, lead, cta, main, crumbs, type
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-${seo({ title, description, path, base, data })}
+${seo({ title, description, path, base, data, palette })}
 <link rel="stylesheet" href="${base}assets/css/app.css">
 <link rel="stylesheet" href="${base}assets/css/pages.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
-<header>
+<header class="deep">
 <a class="brand" href="${base || './'}">${NAME}</a>
 <nav aria-label="Main"><ul><li><a href="${base || './'}">Lab</a></li><li><a href="${base}starters/"${current('starters')}>Starters</a></li><li><a href="${base}harmonies/"${current('harmonies')}>Harmonies</a></li><li><a href="${base}guide.html"${section === 'guide' ? ' aria-current="page"' : ''}>Guide</a></li></ul></nav>
 </header>
 <main id="main" tabindex="-1">
-<div class="hero">
-<nav class="crumbs" aria-label="Breadcrumb"><ol>${trail.map(([name, , href], i) => (i === trail.length - 1 ? `<li aria-current="page">${esc(name)}</li>` : `<li><a href="${href}">${esc(name)}</a></li>`)).join('')}</ol></nav>
+<div class="hero deep split">
+<div><nav class="crumbs" aria-label="Breadcrumb"><ol>${trail.map(([name, , href], i) => (i === trail.length - 1 ? `<li aria-current="page">${esc(name)}</li>` : `<li><a href="${href}">${esc(name)}</a></li>`)).join('')}</ol></nav>
 <h1>${esc(heading)}</h1>
 <p>${esc(lead)}</p>
-${cta}
+${cta}</div>
+${art}
 </div>
 <div class="doc">
 ${main}
@@ -141,10 +164,8 @@ ${footer(base)}
 }
 
 /* ---------- palette pieces ---------- */
-const strip = (p) =>
-  `<div class="strip" aria-hidden="true">${p.colors.map((c) => `<span style="background:${c.hex}"></span>`).join('')}</div>`;
-const swatches = (p) => `<ul class="colors">
-${list(p.colors, (c) => `<li style="background:${c.hex};color:${readableOn(c.hex)}"><span class="role">${title(c.role)}</span><span>${title(c.name)}</span><code>${c.hex}</code></li>`)}
+const swatches = (p) => `<ul class="bands">
+${list(p.colors, (c) => `<li style="background:${c.hex};color:${readableOn(c.hex)}"><span class="role">${title(c.role)}</span><span class="name">${title(c.name)}</span><code>${c.hex}</code></li>`)}
 </ul>`;
 const pairTable = (p, mode) =>
   `<div class="scroll" tabindex="0" role="region" aria-label="Contrast in the ${mode} theme"><table><thead><tr><th scope="col">Use</th><th scope="col">Colors</th><th scope="col">Ratio</th><th scope="col">Needs</th></tr></thead><tbody>
@@ -164,6 +185,7 @@ for (const s of STARTERS) {
       description: `An accessible ${harmony.name.toLowerCase()} color palette with ${p.colors.map((c) => c.hex).join(', ')}, checked contrast pairs and CSS for light and dark themes.`,
       path: `starters/${s.slug}.html`,
       section: 'starters',
+      palette: p,
       heading: `${s.name} palette`,
       lead: s.about,
       crumbs: [
@@ -195,6 +217,7 @@ for (const h of HARMONIES) {
       description: `${h.summary} See example ${h.name.toLowerCase()} palettes, when they work and how to make one that passes WCAG.`,
       path: `harmonies/${h.slug}.html`,
       section: 'harmonies',
+      palette: generate({ ...STARTERS.find((s) => s.settings.harmony === h.id)?.settings, harmony: h.id }),
       heading: `${h.name} color palettes`,
       lead: h.summary,
       crumbs: [
@@ -227,7 +250,7 @@ out.set(
     cta: '<a class="cta" href="../">Open the lab</a>',
     type: 'CollectionPage',
     main: `<ul class="gallery">
-${list(STARTERS, (s) => `<li>${strip(generate(s.settings))}<h2><a href="${s.slug}.html">${esc(s.name)}</a></h2><p>${esc(s.fits)}</p></li>`)}
+${list(STARTERS, (s) => `<li>${poster(generate(s.settings), 4, 3)}<h2><a href="${s.slug}.html">${esc(s.name)}</a></h2><p>${esc(s.fits)}</p></li>`)}
 </ul>`,
   }),
 );
@@ -244,7 +267,7 @@ out.set(
     cta: '<a class="cta" href="../">Open the lab</a>',
     type: 'CollectionPage',
     main: `<ul class="gallery">
-${list(HARMONIES, (h) => `<li>${strip(generate({ harmony: h.id }))}<h2><a href="${h.slug}.html">${esc(h.name)}</a></h2><p>${esc(h.summary)}</p></li>`)}
+${list(HARMONIES, (h) => `<li><div class="disc deep">${glyph(HARMONY[h.id].offsets, HARMONY[h.id].strength)}</div><h2><a href="${h.slug}.html">${esc(h.name)}</a></h2><p>${esc(h.summary)}</p></li>`)}
 </ul>`,
   }),
 );
@@ -337,6 +360,7 @@ out.set(
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Page not found | ${NAME}</title>
+${wear(DEFAULT)}
 <meta name="robots" content="noindex">
 <link rel="icon" href="${SITE}assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="${SITE}assets/css/app.css">
@@ -344,7 +368,7 @@ out.set(
 </head>
 <body>
 <main>
-<div class="hero"><h1>Page not found</h1><p>The page may have moved. You can make a new palette in the lab.</p><a class="cta" href="${SITE}">Open the lab</a></div>
+<div class="hero deep"><h1>Page not found</h1><p>The page may have moved. You can make a new palette in the lab.</p><a class="cta" href="${SITE}">Open the lab</a></div>
 </main>
 </body>
 </html>
