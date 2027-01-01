@@ -2,7 +2,7 @@
 
 ## 1.0.0 (2027-01-01)
 
-First version.
+First public release.
 
 - Palette generator with six harmonies and a draggable OKLCH wheel
 - Light and dark interface colors solved to WCAG 2.1 AA or AAA contrast

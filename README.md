@@ -6,7 +6,9 @@
 
 Generate harmonious and accessible color palettes.
 
-![A color wheel with three linked colors beside the palette it makes: teal, dark pink and orange, shown on a sample web page](assets/img/screenshot-palette.png)
+**[Open the lab](https://jdc724.github.io/palette-lab/)** · [Starter palettes](https://jdc724.github.io/palette-lab/starters/) · [Color harmonies](https://jdc724.github.io/palette-lab/harmonies/) · [Guide](https://jdc724.github.io/palette-lab/guide.html)
+
+[![A color wheel with three linked colors beside the palette it makes: teal, dark pink and orange, shown on a sample web page](assets/img/screenshot-palette.png)](https://jdc724.github.io/palette-lab/)
 
 ## What it does
 
@@ -21,15 +23,15 @@ Generate harmonious and accessible color palettes.
 | --- | --- |
 | ![The contrast checker showing a ratio, what it passes and the nearest color that reaches the next level](assets/img/screenshot-contrast.png) | ![The palette as seen with five types of color vision, each confirming that all colors stay apart](assets/img/screenshot-vision.png) |
 
-## Open it
+## Use it
 
-```sh
-git clone https://github.com/jdc724/palette-lab.git
-cd palette-lab
-npm start          # then open http://127.0.0.1:8080/
-```
+**As it is:** open the [live site](https://jdc724.github.io/palette-lab/). There is nothing to install.
 
-To put it online, turn on GitHub Pages for the `main` branch or copy the files to any web server. Set your address in [`site.json`](site.json), replace or remove the `connect` message there, and run `npm install` and `npm run build`.
+**As your own:** fork this repository, then
+
+1. put your site address in [`site.json`](site.json), and replace or remove the `connect` message there;
+2. run `npm install` and `npm run build`, then commit;
+3. turn on GitHub Pages for the `main` branch, or copy the files to any web server.
 
 ## How it works
 
@@ -39,7 +41,7 @@ Colors are built in [OKLCH](https://bottosson.github.io/posts/oklab/), where equ
 2. A search picks the companions' lightness, so that every pair differs by at least 0.1 in OKLab in all five vision views.
 3. For each job, such as button fill or link text, the engine moves lightness as little as possible until the final hex codes pass.
 
-`npm test` repeats this for 4,320 palettes and checks more than 230,000 contrast pairs. Passing these checks doesn't make a whole design accessible: see [what you still need to check](guide.html).
+`npm test` repeats this for 4,320 palettes and checks more than 230,000 contrast pairs. Passing these checks doesn't make a whole design accessible: see [what you still need to check](https://jdc724.github.io/palette-lab/guide.html).
 
 ## Development
 
